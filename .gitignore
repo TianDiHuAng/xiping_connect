@@ -1,0 +1,16 @@
+/dist/
+/.superpowers/
+*.test
+*.exe
+/qiping
+/UU-remake
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+tailscaled.state
+tailscaled.log.conf
+*.pem
+*.key

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>栖屏 · 本机控制台</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><script type="module" src="host.mjs"></script></head>
+<body>
+<header><div class="wrap bar"><div class="brand"><img src="logo.svg" alt="">栖屏 <small>Qiping</small></div><span class="separator"></span><span class="subbrand">本机控制台</span><div class="spacer"></div><button class="quiet" data-icon="info" id="guide">使用指南</button><button class="quiet" id="quit" data-icon="leave">退出</button></div></header>
+<main class="wrap home">
+ <div class="row heading"><h1>远程桌面</h1><span id="status" role="status" class="badge">正在连接本机</span></div>
+ <div id="error" class="notice" role="alert" hidden></div>
+ <section class="hero" id="hero">
+  <div class="signal" aria-hidden="true"><div class="iconbox" data-icon="monitor"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="identity"><span class="eyebrow" id="platform">本机设备</span><h2 id="device">正在读取设备</h2></div>
+  <div id="idle">
+   <p>手机扫码连接同一局域网内的电脑。跨网连接请使用下方「我的设备」。</p>
+   <div class="join"><label class="network" data-icon="wifi"><select id="address" aria-label="本机网络地址"></select></label><button class="mint" id="start">开启配对 <span data-icon="arrow"></span></button></div>
+   <div class="hint" id="hint">仅限同一局域网，连接前需在本机确认。</div>
+  </div>
+  <div id="pair" hidden>
+   <div class="row pinrow">一次性配对码 <button class="icon" id="refresh" data-icon="refresh" aria-label="更换配对码" title="更换配对码"></button><span id="remaining"></span></div>
+   <div id="pin"></div>
+   <div class="row urlrow"><span id="url"></span><button id="copy" class="icon" data-icon="copy" aria-label="复制连接地址"></button></div>
+   <details><summary>核对临时证书 · SHA-256</summary><code id="fingerprint"></code></details>
+   <aside><img id="qr" alt="连接地址二维码"><strong>手机扫码连接</strong><span>在浏览器中打开</span></aside>
+  </div>
+  <div id="session" hidden>
+   <div class="row"><strong id="peerAddress"></strong><span id="duration"></span></div>
+   <div id="request" hidden>
+    <p>对方将看到所有显示器的内容。请核对设备后授权。</p>
+    <div class="permissions"><label><input type="checkbox" role="switch" id="control">允许键鼠控制</label><label><input type="checkbox" role="switch" id="clipboard">允许写入剪贴板</label><label id="wakePermission"><input type="checkbox" role="switch" id="allowWake">允许唤醒下方指定电脑一次</label></div>
+   </div>
+   <p id="granted"></p>
+  </div>
+  <div class="row actions"><button class="mint" id="accept" hidden>允许观看</button><button id="stop" class="outline" hidden>停止配对</button></div>
+ </section>
+ <div class="safety" data-icon="shield" id="safe">共享已关闭，其他设备无法查看你的桌面。</div>
+  <h2 class="section-title">我的设备</h2>
+  <section class="panel personal">
+   <div class="row mesh-head"><span class="tile" data-icon="link"></span><div><h3 id="networkTitle">个人网络</h3><span id="networkText" role="status">在两台电脑上登录同一个 Tailscale 账号，跨网络连接自己的设备。</span></div>
+    <div class="spacer"></div><button id="authorize" hidden class="secondary">前往登录</button><button id="networkButton" class="primary">开启个人网络</button></div>
+   <div class="row grant-status" id="grantStatus" hidden><span id="grantInfo"></span><div class="spacer"></div><button id="revoke" class="secondary">撤销授权</button></div>
+   <div id="devices"></div>
+  </section>
+  <h2 class="section-title">电源工具</h2>
+ <div class="tools">
+  <section class="panel"><div class="row"><span class="tile" data-icon="moon"></span><h3>保持唤醒</h3><div class="spacer"></div><span class="dim" id="countdown">未开启</span></div>
+   <p>让电脑持续工作，屏幕可按系统设置熄灭。</p>
+   <div class="row"><select id="minutes" aria-label="保持唤醒的时长"><option value="30">30 分钟</option><option value="60" selected>1 小时</option><option value="120">2 小时</option><option value="240">4 小时</option><option value="480">8 小时</option><option value="1440">24 小时</option></select><button id="awake" class="secondary">开启</button></div>
+  </section>
+  <section class="panel"><div class="row"><span class="tile" data-icon="power"></span><h3>远程开机</h3><div class="spacer"></div><span class="dim">Wake-on-LAN</span></div>
+   <p>向同一局域网中已启用网络唤醒的电脑发送唤醒包。</p>
+   <form id="wol" class="row"><input id="mac" maxlength="17" required placeholder="目标网卡 MAC 地址" aria-label="目标网卡 MAC 地址"><button class="secondary">唤醒</button></form>
+  </section>
+ </div>
+  <footer>栖屏 Qiping &nbsp; / &nbsp; 0.3.0<span>个人版</span></footer>
+</main>
+<dialog id="grantDialog"><form id="grantForm">
+ <div class="row"><h2>允许下次连接</h2><div class="spacer"></div><button class="icon" type="button" id="closeGrant" data-icon="close" aria-label="取消"></button></div>
+ <p>仅限 <strong id="grantName"></strong> 使用一次。对方可查看所有屏幕，连接后最多共享 4 小时。请保持本页打开。</p>
+ <label class="field">允许在多久内发起连接<select id="grantMinutes"><option value="30">30 分钟</option><option value="60">1 小时</option><option value="240">4 小时</option></select></label>
+ <label class="row"><input id="grantControl" type="checkbox" role="switch">同时允许键鼠控制</label>
+ <button class="primary" id="grantConfirm">授权一次</button>
+</form></dialog>
+<dialog id="help"><form method="dialog" class="row"><h2>连接这台电脑</h2><div class="spacer"></div><button class="icon" data-icon="close" aria-label="关闭"></button></form>
+ <h3>电脑跨网连接</h3><p>两台电脑都开启个人网络，在 Tailscale 官网登录同一账号和网络。点击对端设备的「连接」，在对端确认。出门前也可在家里电脑上给指定设备一次限时授权。断开个人网络会撤销授权并保留本机登录状态。</p>
+ <h3>局域网扫码</h3>
+ <ol><li>将两台设备连到同一个可信局域网。选择与手机同网段的地址，点击「开启配对」。</li><li>手机扫码，或在浏览器输入完整地址。自签名证书可能触发提示，请在浏览器证书详情中核对 SHA-256 指纹。无法确认时请停止连接。</li><li>输入六位配对码，在此页面核对请求来源，选择权限。只给完全信任的设备开启控制。</li><li>保持本页打开，点击「结束共享」可立即断开。主机控制台失联超过 90 秒也会停止共享。</li></ol>
+ <p>远程开机需要同网段内另一台正在运行栖屏的电脑。目标电脑需预先在主板和网卡设置中启用 Wake-on-LAN。</p>
+</dialog><div id="toast" role="status" hidden></div>
+</body></html>

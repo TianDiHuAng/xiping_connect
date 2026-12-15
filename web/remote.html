@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>栖屏 · 连接电脑</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><script type="module" src="remote.mjs"></script></head>
+<body class="remote">
+<main id="login">
+ <div class="brand"><img src="logo.svg" alt="">栖屏 <small>Qiping</small></div>
+ <form class="panel" id="connect">
+  <h1>连接电脑</h1><p id="tip" role="status">输入电脑端显示的六位配对码。</p>
+  <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-label="六位配对码" required>
+  <button id="submit" class="primary">请求连接 <span data-icon="arrow"></span></button>
+  <button type="button" class="quiet" hidden id="cancel">取消连接</button>
+ </form>
+ <div class="safety" data-icon="shield">本次连接需由电脑端确认</div>
+</main>
+<main id="viewer" hidden>
+ <div id="stage" tabindex="0" aria-label="远程桌面，按 Tab 返回工具栏"><canvas id="screen"></canvas><video id="video" muted playsinline hidden></video></div>
+ <div id="controls">
+  <div class="readout"><span id="mode"></span><span id="stats"></span></div>
+  <button id="fit" class="compact">铺满</button>
+  <button id="keys" data-icon="keyboard" aria-label="键盘与文本" title="键盘与文本"></button>
+  <button id="full" data-icon="expand" aria-label="全屏" title="切换全屏"></button>
+  <button id="settings" data-icon="sliders" aria-label="显示设置" title="显示设置"></button>
+  <button id="leave" data-icon="leave" aria-label="断开" title="断开"></button>
+ </div>
+ <dialog id="display">
+  <form method="dialog" class="row"><h2>显示设置</h2><div class="spacer"></div><button class="icon" data-icon="close" aria-label="关闭"></button></form>
+  <label class="field">显示器<select id="monitor"></select></label>
+  <label class="field">传输画质<select id="quality"><option value="74">自动适配</option><option value="50">省流量 · 960 像素宽</option><option value="90">高清 · 最高 2560 像素宽</option></select></label>
+  <div class="row"><button class="secondary" data-icon="pip" id="pip">画中画</button><button class="secondary" data-icon="power" id="wake">唤醒指定电脑</button></div>
+  <p>铺满会裁切边缘，双指拖动画面可浏览边缘。选择「完整」可查看全屏。</p><p id="gestures">单击操作，按住滑动可拖拽，长按松开为右键。可用实体键盘输入文字和方向键。</p>
+ </dialog>
+ <dialog id="keyboard">
+  <form method="dialog" class="row"><h2>键盘与文本</h2><div class="spacer"></div><button class="icon" data-icon="close" aria-label="关闭"></button></form>
+  <div id="shortcuts"></div>
+  <textarea id="content" maxlength="1000" placeholder="输入文字或在此粘贴…" aria-label="发送的文本"></textarea>
+  <div class="row"><button id="write" class="secondary">写入剪贴板</button><button id="type" class="primary">输入到电脑</button></div>
+ </dialog>
+</main>
+<div id="toast" role="status" hidden></div>
+</body></html>
